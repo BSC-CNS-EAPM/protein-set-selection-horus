@@ -241,10 +241,14 @@ def _build_plot(frame, objective_columns, output_path):
 
     for index, column in enumerate(numeric):
         axis = axes[index // cols][index % cols]
+        # Every model is drawn filled and coloured by its front, the selected
+        # ones included. Drawing only the unselected here left each selected
+        # model as a hollow red ring with the axes background inside it, which
+        # reads as an annotation pointing at nothing and hides its front.
         axis.scatter(
-            frame.loc[~selected_mask, column],
-            frame.loc[~selected_mask, y_column],
-            c=[cmap(norm(r)) for r in ranks[~selected_mask]],
+            frame[column],
+            frame[y_column],
+            c=[cmap(norm(r)) for r in ranks],
             s=45,
         )
         axis.scatter(
@@ -266,7 +270,10 @@ def _build_plot(frame, objective_columns, output_path):
 
     handles, labels = axes[0][0].get_legend_handles_labels()
     if handles:
-        fig.legend(handles, labels, loc="upper right")
+        # Inside the first axes, not on the figure: a figure-level legend at
+        # "upper right" sits on top of the suptitle whenever the grid is one
+        # or two panels wide.
+        axes[0][0].legend(handles, labels, loc="best", framealpha=0.9)
 
     mappable = cm.ScalarMappable(norm=norm, cmap=cmap)
     mappable.set_array([])
